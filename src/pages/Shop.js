@@ -1,39 +1,53 @@
-import { useEffect, useState } from "react";
-import { useCart } from "../context/CartContext";
+import { useState, useEffect } from "react";
 import { getEcommerceProducts } from "../api/products";
+import { useCart } from "../context/CartContext";
+import { Link } from "react-router-dom";
+import { FiShoppingCart } from "react-icons/fi";
+import "../App.css";
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { addToCart } = useCart();
+  const { addToCart, cartItems } = useCart();
 
   useEffect(() => {
-    getEcommerceProducts()
-      .then((data) => setProducts(data))
-      .catch((err) => console.error(err))
-      .finally(() => setLoading(false));
+    async function fetchProducts() {
+      try {
+        const data = await getEcommerceProducts();
+        console.log("Ecommerce API response:", data);
+        
+        setProducts(Array.isArray(data) ? data : [data]);
+      } catch (err) {
+        console.error("RapidAPI products fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchProducts();
   }, []);
 
-  if (loading) return <p>Loading products...</p>;
-  if (!products.length) return <p>No products found</p>;
+  if (loading) return <p style={{ padding: "20px" }}>Loading products...</p>;
 
   return (
-    <div className="container">
-      <h2>Shop</h2>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
-        {products.map((p) => (
-          <div key={p.id || p.product_id} className="card" style={{ width: 220 }}>
+    <div className="shop-page">
+      {}
+      <div className="shop-header">
+        <Link to="/cart" className="cart-link">
+          <FiShoppingCart size={30} />
+          {cartItems.length > 0 && <span className="cart-badge">{cartItems.length}</span>}
+        </Link>
+      </div>
+
+      <div className="products-container">
+        {products.map((product) => (
+          <div key={product.id} className="product-card">
             <img
-              src={p.image || p.img || "https://via.placeholder.com/150"}
-              alt={p.title || "Product"}
-              style={{ width: "100%", borderRadius: 8 }}
+              src={product.image || "https://via.placeholder.com/150"}
+              alt={product.title}
             />
-            <h4>{p.title || "Product"}</h4>
-            <p>${p.price || "0.00"}</p>
-            <a href={p.url || "#"} target="_blank" rel="noreferrer">
-              View Product
-            </a>
-            <button onClick={() => addToCart(p)}>Add to Cart</button>
+            <h3>{product.title}</h3>
+            <p>${product.price}</p>
+            <button onClick={() => addToCart(product)}>Add to Cart</button>
           </div>
         ))}
       </div>
