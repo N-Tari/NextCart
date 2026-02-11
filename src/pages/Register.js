@@ -19,7 +19,7 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      const data = await registerUser(form);
+      await registerUser(form);
       navigate("/login");
     } catch (err) {
       setError(err.message);
